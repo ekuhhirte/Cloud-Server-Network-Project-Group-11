@@ -136,12 +136,12 @@ def directory(server_socket, server_socket_makefile, file_path):
         return False
     else:
         if (response.get("type") == "Directory Response"):
-            print("File succesfully sent to server")
+            print("Directory successfully found")
             if (response.get("files") is not None):
                 print(f"File Info: {response.get('files')}")
             return True
         elif (response.get("type") == "error"):
-            print("File failed to be sent to server")
+            print("Directory could not be found")
             if (response.get("error") is not None):
                 # If response reason is here, print it, otherwise don't print anything
                 print(f"Failure Reason: {response.get('error')}")
@@ -159,10 +159,10 @@ def subfolderCreate(server_socket, server_socket_makefile, file_path):
         return False
     else:
         if (response.get("type") == "Subfolder Create Response"):
-            print("File succesfully sent to server")
+            print("Subfolder successfully created")
             return True
         elif (response.get("type") == "error"):
-            print("File failed to be sent to server")
+            print("Subfolder failed to be created")
             if (response.get("error") is not None):
                 # If response reason is here, print it, otherwise don't print anything
                 print(f"Failure Reason: {response.get('error')}")
@@ -180,10 +180,10 @@ def subfolderDelete(server_socket, server_socket_makefile, file_path):
         return False
     else:
         if (response.get("type") == "Subfolder Delete Response"):
-            print("File succesfully sent to server")
+            print("Subfolder successfully deleted")
             return True
         elif (response.get("type") == "error"):
-            print("File failed to be sent to server")
+            print("Subfolder failed to be deleted from server")
             if (response.get("error") is not None):
                 # If response reason is here, print it, otherwise don't print anything
                 print(f"Failure Reason: {response.get('error')}")
@@ -201,10 +201,12 @@ def deletef(server_socket, server_socket_makefile, file_path):
         return False
     else:
         if (response.get("type") == "Delete Response"):
-            print("File succesfully sent to server")
+            #print("File succesfully sent to server")
+            print("File successfully deleted")
             return True
         elif (response.get("type") == "error"):
-            print("File failed to be sent to server")
+            #print("File failed to be sent to server")
+            print("File failed to be deleted from server")
             if (response.get("error") is not None):
                 # If response reason is here, print it, otherwise don't print anything
                 print(f"Failure Reason: {response.get('error')}")
