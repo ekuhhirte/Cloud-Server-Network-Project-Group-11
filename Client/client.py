@@ -3,9 +3,21 @@
 import os # For checking if files exist (pathlib would also work)
 import clientBackend # Functions from other python script
 import socket # For TCP communication
+import getpass #For hiding password on command line (TC)
+
 
 HOST = "127.0.0.1" # Replace with GCP static IP address
 PORT = 8080
+#Ask for login information (TC)
+
+username = input("Username:")
+password = getpass.getpass("Password:") #encrypt this with public rsa key
+#needs encyrption and more to be properly secure
+credentials = json.dumps({"Username": username, "Password": password}) #passable json string for the authentication module
+#assuming that's how the module works
+
+#if authetication function returns true:
+#authenticated = True - make this what the loop runs on
 
 # Main loop for input
 while True:
@@ -13,7 +25,7 @@ while True:
         sock.connect((HOST, PORT))
         with sock.makefile("rb") as sock_makefile: # Makes a read buffer 
             try:
-                command = input("Choose one of the following commands using one letter: Download(D) Upload(U)")
+                command = input("Choose one of the following commands using one letter: Download(D) Upload(U) Exit(X)")
 
                 command = command.strip().upper() # Set to lowercase nad strip any newline or spaces
                 if (command == "U"):
@@ -26,6 +38,9 @@ while True:
                     print("Download command was choosen")
                     server_filepath = input("Please enter the filepath on the server to the requested file")
                     clientBackend.recieve_file_from_server(sock, sock_makefile, server_filepath)
+                # elif (command == "X"):
+                #     print("Exiting program")
+                #     authenticated = False # idea for exiting program - probably needs to close things up also?
             except Exception as e:
                 print(f"Error Occurred: {e}")
     # If an error occurs, while loop will attempt reconnection, might be better as a try except
