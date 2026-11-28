@@ -137,6 +137,8 @@ def directory(server_socket, server_socket_makefile, file_path):
     else:
         if (response.get("type") == "Directory Response"):
             print("File succesfully sent to server")
+            if (response.get("files") is not None):
+                print(f"File Info: {response.get('files')}")
             return True
         elif (response.get("type") == "error"):
             print("File failed to be sent to server")
