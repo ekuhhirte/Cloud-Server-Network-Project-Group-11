@@ -43,7 +43,7 @@ System response times
 def update_csv(report):
         fieldnames = ['operation','file','size_bytes','seconds','mb_per_s','response_time_s','clients','user','client','time']
         with open('analysis_data.csv', mode='a', newline='', encoding='utf-8') as f:
-                append = csv.dictwriter(f, fieldnames=fieldnames)
+                append = csv.DictWriter(f, fieldnames=fieldnames)
                 append.writerow(report)
         
 
