@@ -141,7 +141,7 @@ def clear_buffer(server_socket, server_socket_makefile):
     finally:
         server_socket.settimeout(original_timeout_setting) # Re-enables blocking
 
-def directory(server_socket, server_socket_makefile, file_path):
+def directory(server_socket, server_socket_makefile, file_path) -> bool:
     sendingHeader = json.dumps({"type": "Directory Request", "file_path": file_path}) + "\n"
     server_socket.sendall(sendingHeader.encode("utf-8"))
     
@@ -164,7 +164,7 @@ def directory(server_socket, server_socket_makefile, file_path):
                 print(f"Failure Reason: {response.get('error')}")
             return False
 
-def subfolderCreate(server_socket, server_socket_makefile, file_path):
+def subfolderCreate(server_socket, server_socket_makefile, file_path) -> bool:
     sendingHeader = json.dumps({"type": "Subfolder Create Request", "file_path": file_path}) + "\n"
     server_socket.sendall(sendingHeader.encode("utf-8"))
     
@@ -185,7 +185,7 @@ def subfolderCreate(server_socket, server_socket_makefile, file_path):
                 print(f"Failure Reason: {response.get('error')}")
             return False
 
-def subfolderDelete(server_socket, server_socket_makefile, file_path):
+def subfolderDelete(server_socket, server_socket_makefile, file_path) -> bool:
     sendingHeader = json.dumps({"type": "Subfolder Delete Request", "file_path": file_path}) + "\n"
     server_socket.sendall(sendingHeader.encode("utf-8"))
     
@@ -206,7 +206,7 @@ def subfolderDelete(server_socket, server_socket_makefile, file_path):
                 print(f"Failure Reason: {response.get('error')}")
             return False
 
-def deletef(server_socket, server_socket_makefile, file_path):
+def deletef(server_socket, server_socket_makefile, file_path) -> bool:
     sendingHeader = json.dumps({"type": "Delete Request", "file_path": file_path}) + "\n"
     server_socket.sendall(sendingHeader.encode("utf-8"))
     
