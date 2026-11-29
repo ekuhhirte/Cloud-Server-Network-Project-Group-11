@@ -124,3 +124,90 @@ def clear_buffer(server_socket, server_socket_makefile):
     finally:
         server_socket.settimeout(original_timeout_setting) # Re-enables blocking
 
+def directory(server_socket, server_socket_makefile, file_path):
+    sendingHeader = json.dumps({"type": "Directory Request", "file_path": file_path}) + "\n"
+    server_socket.sendall(sendingHeader.encode("utf-8"))
+    
+    response = await_response_from_server(server_socket_makefile)
+    print(f"Response Packet from Server: {response}")
+    
+    if response is None:
+        print("Error Occured with server response")
+        return False
+    else:
+        if (response.get("type") == "Directory Response"):
+            print("Directory successfully found")
+            if (response.get("files") is not None):
+                print(f"File Info: {response.get('files')}")
+            return True
+        elif (response.get("type") == "error"):
+            print("Directory could not be found")
+            if (response.get("error") is not None):
+                # If response reason is here, print it, otherwise don't print anything
+                print(f"Failure Reason: {response.get('error')}")
+            return False
+
+def subfolderCreate(server_socket, server_socket_makefile, file_path):
+    sendingHeader = json.dumps({"type": "Subfolder Create Request", "file_path": file_path}) + "\n"
+    server_socket.sendall(sendingHeader.encode("utf-8"))
+    
+    response = await_response_from_server(server_socket_makefile)
+    print(f"Response Packet from Server: {response}")
+    
+    if response is None:
+        print("Error Occured with server response")
+        return False
+    else:
+        if (response.get("type") == "Subfolder Create Response"):
+            print("Subfolder successfully created")
+            return True
+        elif (response.get("type") == "error"):
+            print("Subfolder failed to be created")
+            if (response.get("error") is not None):
+                # If response reason is here, print it, otherwise don't print anything
+                print(f"Failure Reason: {response.get('error')}")
+            return False
+
+def subfolderDelete(server_socket, server_socket_makefile, file_path):
+    sendingHeader = json.dumps({"type": "Subfolder Delete Request", "file_path": file_path}) + "\n"
+    server_socket.sendall(sendingHeader.encode("utf-8"))
+    
+    response = await_response_from_server(server_socket_makefile)
+    print(f"Response Packet from Server: {response}")
+    
+    if response is None:
+        print("Error Occured with server response")
+        return False
+    else:
+        if (response.get("type") == "Subfolder Delete Response"):
+            print("Subfolder successfully deleted")
+            return True
+        elif (response.get("type") == "error"):
+            print("Subfolder failed to be deleted from server")
+            if (response.get("error") is not None):
+                # If response reason is here, print it, otherwise don't print anything
+                print(f"Failure Reason: {response.get('error')}")
+            return False
+
+def deletef(server_socket, server_socket_makefile, file_path):
+    sendingHeader = json.dumps({"type": "Delete Request", "file_path": file_path}) + "\n"
+    server_socket.sendall(sendingHeader.encode("utf-8"))
+    
+    response = await_response_from_server(server_socket_makefile)
+    print(f"Response Packet from Server: {response}")
+    
+    if response is None:
+        print("Error Occured with server response")
+        return False
+    else:
+        if (response.get("type") == "Delete Response"):
+            #print("File succesfully sent to server")
+            print("File successfully deleted")
+            return True
+        elif (response.get("type") == "error"):
+            #print("File failed to be sent to server")
+            print("File failed to be deleted from server")
+            if (response.get("error") is not None):
+                # If response reason is here, print it, otherwise don't print anything
+                print(f"Failure Reason: {response.get('error')}")
+            return False
