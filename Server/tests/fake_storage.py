@@ -37,8 +37,8 @@ class FakeStorage:
         self.commit_error = None  # raised when an upload tries to save
         self.open_files = 0  # downloads and uploads open right now
 
-    def check_login(self, username, credential):
-        return self.users.get(username) == credential
+    def check_login(self, username, password):
+        return self.users.get(username) == password
 
     def exists(self, path):
         return path in self.files or path in self.dirs

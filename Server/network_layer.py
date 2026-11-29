@@ -6,7 +6,7 @@ just calls serve_client(). Message format is in PROTOCOL.md.
 
 The backend needs these methods (no base class to inherit):
 
-    check_login(username, credential)   True or False
+    check_login(username, password)     True or False
     list_dir(path)                      list of {"name", "type", "size"} dicts
     delete(path)                        delete a file
     create_dir(path)                    make a folder
@@ -154,11 +154,11 @@ def error_text(exc):
 
 def do_auth(c, header):
     username = get(header, "username", str)
-    credential = get(header, "credential", str)
-    if c.backend.check_login(username, credential):
+    password = get(header, "password", str)
+    if c.backend.check_login(username, password):
         c.username = username
         c.failed_logins = 0
-        send_header(c.sock, {"type": "Auth Response", "username": username})
+        send_header(c.sock, {"type": "Authentication Response", "username": username})
         return True
     c.failed_logins += 1
     if c.failed_logins >= MAX_LOGIN_TRIES:
@@ -177,6 +177,7 @@ def do_dir(c, header):
         {
             "type": "Directory Response",
             "file_path": path,
+            "files": [e["name"] for e in entries[:MAX_DIR_ENTRIES]],
             "entries": entries[:MAX_DIR_ENTRIES],
             "truncated": len(entries) > MAX_DIR_ENTRIES,
         },
@@ -342,7 +343,7 @@ def handle_request(c, header):
     if kind == "Goodbye Request":
         send_header(c.sock, {"type": "Goodbye Response"})
         return False
-    if kind == "Auth Request":
+    if kind == "Authentication Request":
         return do_auth(c, header)
     if c.username is None:
         raise BadRequest("Not Authenticated")

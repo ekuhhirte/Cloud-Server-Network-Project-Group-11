@@ -23,7 +23,7 @@ In each client thread:
 import network_layer
 
 def handle_client(client_socket, client_address):
-    network_layer.serve_client(client_socket, client_address, backend, record_transfer)
+    network_layer.serve_client(client_socket, client_address, storage, record_transfer)
 ```
 
 `serve_client` never raises and always closes the socket. `record_transfer` is
@@ -35,7 +35,7 @@ An object with these methods. No base class.
 
 | method | does |
 |---|---|
-| `check_login(username, credential)` | returns True or False |
+| `check_login(username, password)` | returns True or False. `password` is exactly what the client sent (encrypted), the layer doesn't look at it |
 | `exists(path)` | True or False |
 | `list_dir(path)` | list of `{"name", "type", "size"}`, `""` means the top folder |
 | `delete(path)` | delete a file |
@@ -131,14 +131,20 @@ transfer is fine. Failed or refused transfers aren't recorded.
 | Rate, transfer time, third metric | `report_transfer` |
 | Many clients at once | one `serve_client` per thread, nothing shared between clients |
 | Security | paths checked, header and file sizes capped, login tries capped |
-| No clear text password | **not done here**, see below |
+| No clear text password | `make_login_check` in `adapter.py` (RSA) |
+
+## Login
+
+`do_auth` passes the `username` and `password` fields to `backend.check_login`
+and doesn't touch the password. The password is encrypted by the client, so
+`adapter.make_login_check` decrypts it with the private key and compares it
+with the stored one. It looks the user up with `lookup_password(username)`,
+which by default is the MariaDB query from Ethan's `authenticate`. A test can
+hand in its own lookup, like `{"ty": "pw"}.get`.
 
 ## Not covered here
 
-- **Passwords.** `credential` goes to `check_login` as is. The group needs to
-  pick a way to protect it, like wrapping the socket with Python's `ssl` on
-  both sides, or having the client send a hash.
-- **File naming (TS001), load balancer, locks, storage folder.** Backend.
+- **File naming (TS001), load balancer, client limit.** Backend.
 
 ## Running the tests
 

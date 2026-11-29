@@ -27,7 +27,7 @@ A few things to watch when writing code for this:
 
 | type | fields |
 |---|---|
-| `Auth Request` | `username`, `credential` |
+| `Authentication Request` | `username`, `password` (encrypted, see Login below) |
 | `Directory Request` | `file_path` (leave it out for the top folder) |
 | `Delete Request` | `file_path` |
 | `Subfolder Create Request` | `file_path` (the new folder, its parent has to exist) |
@@ -37,14 +37,14 @@ A few things to watch when writing code for this:
 | `Overwrite Reply` | `confirm` (true or false), only after an `Overwrite Prompt` |
 | `Goodbye Request` | |
 
-Everything except `Auth Request` and `Goodbye Request` needs a login first.
+Everything except `Authentication Request` and `Goodbye Request` needs a login first.
 
 ## Replies
 
 | type | fields | notes |
 |---|---|---|
-| `Auth Response` | `username` | |
-| `Directory Response` | `file_path`, `entries`, `truncated` | entries look like `{name, type, size}`, type is `file` or `dir`. Max 500, then `truncated` is true |
+| `Authentication Response` | `username` | |
+| `Directory Response` | `file_path`, `files`, `entries`, `truncated` | `files` is just the names. `entries` has `{name, type, size}` for each, type is `file` or `dir`. Max 500, then `truncated` is true |
 | `Delete Response` | `file_path` | |
 | `Subfolder Create Response`, `Subfolder Delete Response` | `file_path` | |
 | `Download Response` | `filename`, `file_path`, `file_size` | `file_size` raw bytes come next |
@@ -113,7 +113,13 @@ below, the connection stays open and the client can try again.
 | `Transfer Timed Out` | client went quiet mid upload, closes |
 | `Internal Server Error` | server bug, details only in the server log (closes if mid upload) |
 
-## Still to decide
+## Login
 
-What goes in `credential`. The assignment says the password can't be sent as
-clear text, so the group has to pick something.
+The password never goes over the connection as plain text. The client encrypts
+it with the server's RSA public key (`public_key.pem`), turns the result into
+base64, and sends that as `password`. The server decrypts it with its private
+key (`private_key.pem`) and compares it with the password in the database. Send
+the `Authentication Request` as the first message on a connection, and end it
+with a newline like every other header.
+
+A wrong user and a wrong password both get `Invalid Login`.

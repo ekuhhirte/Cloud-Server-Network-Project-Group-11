@@ -66,9 +66,9 @@ class Conn:
         self.send(header)
         return self.read()
 
-    def login(self, user="ty", credential="pw"):
-        reply = self.ask({"type": "Auth Request", "username": user, "credential": credential})
-        assert reply["type"] == "Auth Response", reply
+    def login(self, user="ty", password="pw"):
+        reply = self.ask({"type": "Authentication Request", "username": user, "password": password})
+        assert reply["type"] == "Authentication Response", reply
         return reply
 
     def closed_by_server(self):
@@ -110,26 +110,26 @@ def is_error(reply, text):
 
 
 def test_login_works(conn):
-    assert conn.login() == {"type": "Auth Response", "username": "ty"}
+    assert conn.login() == {"type": "Authentication Response", "username": "ty"}
 
 
 def test_wrong_password_then_right_password(conn):
-    reply = conn.ask({"type": "Auth Request", "username": "ty", "credential": "nope"})
+    reply = conn.ask({"type": "Authentication Request", "username": "ty", "password": "nope"})
     assert is_error(reply, "Invalid Login")
     conn.login()
 
 
 def test_wrong_user_and_wrong_password_look_the_same(conn):
-    a = conn.ask({"type": "Auth Request", "username": "ty", "credential": "bad"})
-    b = conn.ask({"type": "Auth Request", "username": "nobody", "credential": "bad"})
+    a = conn.ask({"type": "Authentication Request", "username": "ty", "password": "bad"})
+    b = conn.ask({"type": "Authentication Request", "username": "nobody", "password": "bad"})
     assert a == b
 
 
 def test_too_many_failed_logins_closes(conn):
     for _ in range(network_layer.MAX_LOGIN_TRIES - 1):
-        reply = conn.ask({"type": "Auth Request", "username": "ty", "credential": "x"})
+        reply = conn.ask({"type": "Authentication Request", "username": "ty", "password": "x"})
         assert is_error(reply, "Invalid Login")
-    reply = conn.ask({"type": "Auth Request", "username": "ty", "credential": "x"})
+    reply = conn.ask({"type": "Authentication Request", "username": "ty", "password": "x"})
     assert is_error(reply, "Too Many Failed Logins")
     assert conn.closed_by_server()
 
@@ -140,7 +140,7 @@ def test_commands_are_refused_before_login(conn):
 
 
 def test_login_needs_both_fields(conn):
-    assert is_error(conn.ask({"type": "Auth Request", "username": "ty"}), "Malformed Header")
+    assert is_error(conn.ask({"type": "Authentication Request", "username": "ty"}), "Malformed Header")
 
 
 def test_each_connection_has_its_own_login():
@@ -244,6 +244,7 @@ def test_dir_lists_the_root_and_a_folder():
     reply = c.ask({"type": "Directory Request"})
     assert reply["type"] == "Directory Response"
     assert [e["name"] for e in reply["entries"]] == ["a.txt", "docs"]
+    assert reply["files"] == ["a.txt", "docs"]  # just the names, what the client prints
     reply = c.ask({"type": "Directory Request", "file_path": "docs"})
     assert reply["entries"] == [{"name": "b.txt", "type": "file", "size": 1}]
     c.finish()

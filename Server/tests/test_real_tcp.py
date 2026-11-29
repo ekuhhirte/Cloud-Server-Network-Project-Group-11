@@ -79,7 +79,7 @@ def server():
 
 def login(port):
     c = Client(port)
-    assert c.ask(type="Auth Request", username="ty", credential="pw")["type"] == "Auth Response"
+    assert c.ask(type="Authentication Request", username="ty", password="pw")["type"] == "Authentication Response"
     return c
 
 

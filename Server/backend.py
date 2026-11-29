@@ -1,23 +1,23 @@
 import socket # for TCP
 import threading # for threads
-import json # for headers
 import os # for file operations
 import locks # for file locking
+import network_layer # reads requests, checks them and sends replies
+from adapter import Storage, make_login_check # the file and login methods network_layer calls
 
 lock_manager = locks.LockManager() # Initalize the lock manager object as a global that all threads can access
 
-import network_layer
-from adapter import Storage
-
 os.makedirs("storage", exist_ok=True)
-storage = Storage("storage", {"ty": "pw"}, lock_manager)   # placeholder user 
+# make_login_check loads the private key now, before any client connects
+storage = Storage("storage", lock_manager, make_login_check("private_key.pem"))
 
 
 def handle_client(client_socket, client_address):
+    """Runs in one thread per client. network_layer does all the reading and replying."""
     network_layer.serve_client(client_socket, client_address, storage)
 
 
-def initalize_listener(host="127.0.0.1", port=8080):
+def initalize_listener(host="0.0.0.0", port=8080):  # 0.0.0.0 so clients on other machines (GCP) can connect
     #create a TCP socket for the listener
     server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1) # makes sure that if we restart the server
