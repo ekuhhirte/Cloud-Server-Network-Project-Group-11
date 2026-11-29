@@ -4,10 +4,16 @@ import threading # for threads
 import json # for headers
 import os # for file operations
 import locks # for file locking
+import mariadb # For authentication and storing analytics
+import base64 # For decrypting authentication
+import rsa # For decrypting authentication
+from cryptography.hazmat.primitives import serialization # To load the private key from a file
 
 lock_manager = locks.LockManager() # Initalize the lock manager object as a global that all threads can access
 
-
+authenticated = False # Set so that an unauthenticated user cannot run other commands
+ 
+# Will hold the private key
 
 def handle_client(client_socket, client_address):
     """This function is the basis of each thread, and it continues serving the client. 
@@ -40,6 +46,26 @@ def handle_client(client_socket, client_address):
                     # While this isn't a super optimized stream reading approach, our headers should be small enough to
                     # avoid most issues with memory consumption.
                     message_type = metadata["type"]
+
+                    # If user is unauthenticated, allow only authentication requests to come in
+
+                    if (authenticated == False):
+                        # User is unauthenticated, only allow authentication requests to come in
+                        try:
+                            if (message_type == "Authentication Request"):
+                                # Reverse encryption process
+                                password = base64.b64decode(metadata["password"].encode("utf-8"))
+                                password = rsa.decrypt(password, private_key).decode("utf-8")
+                                authenticate(client_socket, metadata["username"], password)
+                            else:
+                                returnHeader = json.dumps({"type" : "error", "error" : "First method must be authentication"}) + "\n"
+                                client_socket.sendall(returnHeader.encode("utf-8"))
+                                continue # Skip look iteration and wait for a new header
+                        except KeyError:
+                            returnHeader = json.dumps({"type" : "error", "error" : "Malformed Header"}) + "\n"
+                            client_socket.sendall(returnHeader.encode("utf-8"))
+                            continue # Skip loop iteration and wait for a new header
+
                     try:
                         if (message_type == "Download Request"):
                             send_file_to_client(client_socket, metadata["file_path"])
@@ -211,6 +237,58 @@ def return_items_in_directory(client_socket, dir_path) -> bool:
     client_socket.sendall(returnHeader.encode("utf-8")) 
     return True
 
+def authenticate(client_socket, username, password) -> bool:
+    if (username is None):
+        # Username is missing return an error
+        returnHeader = json.dumps({"type": "error", "error": "Username is missing"})
+        client_socket.sendall(returnHeader.encode("utf-8"))
+        return False
+
+    if (password is None):
+        # Password is missing
+        returnHeader = json.dumps({"type": "error", "error": "Password is missing"})
+        client_socket.sendall(returnHeader.encode("utf-8"))
+        return False
+
+    # In a real world situation we would want to hash the password before putting in the database
+    # However, the projet requirements do not dictate that as an requirement. Password is stored in database as plain
+
+    try:
+        with mariadb.connect(
+            user="auth",
+            password="authPassword",
+            host="localhost",
+            port=3306,
+            database="main"
+            ) as conn:
+                with conn.cursor() as cursor:
+                    cursor.execute("select PASSWORD from USERS where USERNAME = ? limit 1", (username))
+                    row = cursor.fetchone()
+    except Exception as e:
+        returnHeader = json.dumps({"type" : "error", "error" : "Internal Server Error"}) + "\n"
+        client_socket.sendall(returnHeader.encode("utf-8"))
+        return False
+
+    if (row is None):
+        returnHeader = json.dumps({"type" : "error", "error" : "Username is not recognized"}) + "\n"
+        client_socket.sendall(returnHeader.encode("utf-8"))
+        return False
+
+    # Row does exist
+    if (row[0] == password):
+        # THe input password equals the stored one, send back an response message and return true
+        returnHeader = json.dumps({"type" : "Authentication Response"}) + "\n"
+        client_socket.sendall(returnHeader.encode("utf-8"))
+        global authenticated # Set the global authenticated status for this connection to true
+        authenticated = True
+        return True
+    else:
+        returnHeader = json.dumps({"type" : "error", "error" : "Password does not match"}) + "\n"
+        client_socket.sendall(returnHeader.encode("utf-8"))
+        return False
+
+
+
 def initalize_listener(host="127.0.0.1", port=8080):
     #create a TCP socket for the listener
     server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -257,3 +335,10 @@ def initalize_listener(host="127.0.0.1", port=8080):
 
 if __name__ == "__main__":
     initalize_listener() # start the listener up
+
+    # Load private key
+    print("Loading private key")
+    with open("private_key.pem", "rb") as key_file:
+        global private_key
+        private_key = serialization.load_pem_private_key(
+            key_file.read(), password=None)
