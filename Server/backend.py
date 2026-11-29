@@ -198,6 +198,19 @@ def delete_subfolder(client_socket, dir_path) -> bool:
 
     return True # All succeeded
 
+def return_items_in_directory(client_socket, dir_path) -> bool:
+    if (os.path.isdir(dir_path) == False):
+        # Directory does not exist
+        returnHeader = json.dumps({"type": "error", "error": "Directory does not exist"})
+        client_socket.sendall(returnHeader.encode("utf-8"))
+        return False
+    
+    # Else directory does exist, return the items contained in it
+    # os.listdir(dir_path) returns a array of strings containing the names of everything in a folder
+    returnHeader = json.dumps({"type": "Directory Response", "files": os.listdir(dir_path)})
+    client_socket.sendall(returnHeader.encode("utf-8")) 
+    return True
+
 def initalize_listener(host="127.0.0.1", port=8080):
     #create a TCP socket for the listener
     server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
