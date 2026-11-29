@@ -10,20 +10,17 @@ import base64
 HOST = "127.0.0.1" # Replace with GCP static IP address
 PORT = 8080
 
-HOST = input("Please enter an IP address:")
+#user inputs for host and port (TC)
+HOST = input("Please enter an IP address:") 
 PORT = input("Please enter a port number:")
 
 
 with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
     sock.connect((HOST, PORT))
     with sock.makefile("rb") as sock_makefile: # Makes a read buffer 
-        #Prompt for login information and send to the server to validate(TC)
-        clientBackend.authenticate(sock, sock_makefile, input("Username:"), (getpass.getpass("Password:")))
         while True:    
             try:
-                
                 command = input("Choose one of the following commands using one letter:\nDownload(D) Upload(U) Authenticate(A) (Authenticate must be chosen first)\n")
-
                 command = command.strip().upper() # Set to lowercase nad strip any newline or spaces
                 if (command == "A"):
                     print("Please enter your login information.")
