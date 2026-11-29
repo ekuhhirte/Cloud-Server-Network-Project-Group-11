@@ -5,7 +5,7 @@ Upload and download data rates (MB/s) of upload and download
 File transfer times
 System response times 
 """
-
+#old idea for data collection commented out
 # #dictionary for storing download statistics
 # analysis_data_d = {
 #         "file": [],
