@@ -40,4 +40,6 @@ def recieve_report(report, u_data, d_data):
       u_data[field].append(report[field])
 
 #then translate the dictionarys to a csv file maybe?
+def finalize_report(u_data, d_data):
+        
 
