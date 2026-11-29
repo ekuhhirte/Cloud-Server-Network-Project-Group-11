@@ -36,8 +36,8 @@ with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
                     print("Download command was choosen")
                     server_filepath = input("Please enter the filepath on the server to the requested file")
                     clientBackend.recieve_file_from_server(sock, sock_makefile, server_filepath)
-    
-                except Exception as e:
+                    
+            except Exception as e:
                     print(f"Error Occurred: {e}")
     # If an error occurs, while loop will attempt reconnection, might be better as a try except
 
