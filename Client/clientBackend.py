@@ -3,6 +3,23 @@
 import os
 import socket
 import json
+import rsa # For encryption
+import base64 # For encryption
+
+public_key = b"""-----BEGIN PUBLIC KEY-----
+MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAmR89Wgst1aFQWRhReQVe
+rUjnCwxVLajIX5wVG83G0jkjFWLhwWFZBdjvg/65zN06dyMJtwV64Zrt87ID4lgw
+aqBsGor5sdoOE8F6DZMCN1mMRzQm3gH6y/B5a98NVXRN32GNqSBSshS5MybMskVY
+l/CnNP1vVYex9W7P5voQ0/dUjQ0xRn9dpHoGjy+d06aDONbhbZ0age9hHhOBDz/H
+yzOlQOurwx0LmnAvO22JOug2yHG2OurQzupc3J8/O8syt8qHJlDtvJRYwJ/BtPlU
+QvfHk0gHGyz6NOjNLtNLKtporI0B5zU8LrXjmx9jckedeOO2v5+DyHilzSmqpcFJ
+3BDXZMljzquKfqvmJBj49tFquejfEy9+QoCL+Wa94Ohg0yOikG5o/a2LaWbWfVE7
+WxbJVFlvBwv01qmd2dGgJNVSxlZ0f2U+n9TepzGgjNVxbzWV9dU+SGNo26wAtSmV
+6flMso2gu5txU843adIhRgDlssJugZJ7XL+KLZmK/AOVkTZhpU3r++J/FAlCWtpO
+TvluYKe2dCsQ/y3hGi8OzTdErURTvZz5QDSIgZfzbTbeVlZAADh8/QijIQLgn7TK
+4wyBg7L89fpcBCkhwXbZIzqML7q6+40Orzn8uG2PVfYEYYkL1nftVWAyRd/TLjpW
+xAaBMHdb+JMHGg6cueWDn2kCAwEAAQ==
+-----END PUBLIC KEY-----"""
 
 def send_file_to_server(server_socket, server_socket_makefile, origin_filepath, destination_filepath) -> bool:
     # Bool conditional on success vs failure
@@ -124,7 +141,7 @@ def clear_buffer(server_socket, server_socket_makefile):
     finally:
         server_socket.settimeout(original_timeout_setting) # Re-enables blocking
 
-def directory(server_socket, server_socket_makefile, file_path):
+def directory(server_socket, server_socket_makefile, file_path) -> bool:
     sendingHeader = json.dumps({"type": "Directory Request", "file_path": file_path}) + "\n"
     server_socket.sendall(sendingHeader.encode("utf-8"))
     
@@ -136,16 +153,18 @@ def directory(server_socket, server_socket_makefile, file_path):
         return False
     else:
         if (response.get("type") == "Directory Response"):
-            print("File succesfully sent to server")
+            print("Directory successfully found")
+            if (response.get("files") is not None):
+                print(f"File Info: {response.get('files')}")
             return True
         elif (response.get("type") == "error"):
-            print("File failed to be sent to server")
+            print("Directory could not be found")
             if (response.get("error") is not None):
                 # If response reason is here, print it, otherwise don't print anything
                 print(f"Failure Reason: {response.get('error')}")
             return False
 
-def subfolderCreate(server_socket, server_socket_makefile, file_path):
+def subfolderCreate(server_socket, server_socket_makefile, file_path) -> bool:
     sendingHeader = json.dumps({"type": "Subfolder Create Request", "file_path": file_path}) + "\n"
     server_socket.sendall(sendingHeader.encode("utf-8"))
     
@@ -157,16 +176,16 @@ def subfolderCreate(server_socket, server_socket_makefile, file_path):
         return False
     else:
         if (response.get("type") == "Subfolder Create Response"):
-            print("File succesfully sent to server")
+            print("Subfolder successfully created")
             return True
         elif (response.get("type") == "error"):
-            print("File failed to be sent to server")
+            print("Subfolder failed to be created")
             if (response.get("error") is not None):
                 # If response reason is here, print it, otherwise don't print anything
                 print(f"Failure Reason: {response.get('error')}")
             return False
 
-def subfolderDelete(server_socket, server_socket_makefile, file_path):
+def subfolderDelete(server_socket, server_socket_makefile, file_path) -> bool:
     sendingHeader = json.dumps({"type": "Subfolder Delete Request", "file_path": file_path}) + "\n"
     server_socket.sendall(sendingHeader.encode("utf-8"))
     
@@ -178,16 +197,16 @@ def subfolderDelete(server_socket, server_socket_makefile, file_path):
         return False
     else:
         if (response.get("type") == "Subfolder Delete Response"):
-            print("File succesfully sent to server")
+            print("Subfolder successfully deleted")
             return True
         elif (response.get("type") == "error"):
-            print("File failed to be sent to server")
+            print("Subfolder failed to be deleted from server")
             if (response.get("error") is not None):
                 # If response reason is here, print it, otherwise don't print anything
                 print(f"Failure Reason: {response.get('error')}")
             return False
 
-def deletef(server_socket, server_socket_makefile, file_path):
+def deletef(server_socket, server_socket_makefile, file_path) -> bool:
     sendingHeader = json.dumps({"type": "Delete Request", "file_path": file_path}) + "\n"
     server_socket.sendall(sendingHeader.encode("utf-8"))
     
@@ -199,10 +218,39 @@ def deletef(server_socket, server_socket_makefile, file_path):
         return False
     else:
         if (response.get("type") == "Delete Response"):
-            print("File succesfully sent to server")
+            #print("File succesfully sent to server")
+            print("File successfully deleted")
             return True
         elif (response.get("type") == "error"):
-            print("File failed to be sent to server")
+            #print("File failed to be sent to server")
+            print("File failed to be deleted from server")
+            if (response.get("error") is not None):
+                # If response reason is here, print it, otherwise don't print anything
+                print(f"Failure Reason: {response.get('error')}")
+            return False
+
+def authenticate(server_socket, server_socket_makefile, username, password) -> bool:
+    password = base64.b64encode(rsa.encrypt(password.encode(), public_key)).decode("utf-8")
+    # Encrypt the password
+
+    # Form the header and send it
+    sendingHeader = json.dumps({"type": "Authentication Request", "username": username, "password": password})
+    server_socket.sendall(sendingHeader.encode("utf-8")) 
+
+    response = await_response_from_server(server_socket_makefile)
+    print(f"Response Packet from Server: {response}")
+    
+    if response is None:
+        print("Error Occured with server response")
+        return False
+    else:
+        if (response.get("type") == "Authentication Response"):
+            #print("File succesfully sent to server")
+            print("Authentication was successful")
+            return True
+        elif (response.get("type") == "error"):
+            #print("File failed to be sent to server")
+            print("File failed to be deleted from server")
             if (response.get("error") is not None):
                 # If response reason is here, print it, otherwise don't print anything
                 print(f"Failure Reason: {response.get('error')}")
