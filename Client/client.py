@@ -20,8 +20,9 @@ with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
     with sock.makefile("rb") as sock_makefile: # Makes a read buffer 
         while True:    
             try:
+                #menu for entering commands - subfolders leads to a submenu to keep the main menu shorter (TC)
                 command = input("Choose one of the following commands using one letter:\nDownload(D) Upload(U) Authenticate(A) Directory(L) Subfolders(S) Delete File(F)\n(Authenticate must be chosen first)\n")
-                command = command.strip().upper() # Set to lowercase nad strip any newline or spaces
+                command = command.strip().upper() # Set to lowercase and strip any newline or spaces
                 if (command == "A"):
                     print("Please enter your login information.")
                     #Prompt for login information and send to the server to validate(TC)
@@ -42,7 +43,7 @@ with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
                     clientBackend.directory(sock, sock_makefile, dir_filepath)
                 elif (command == "S"):
                     s_command = input("Choose one of the following commands using one letter: Create subfolder (C) Delete subfolder (D)")
-                    s_command = s_command.strip().upper() # Set to lowercase nad strip any newline or spaces
+                    s_command = s_command.strip().upper() # Set to lowercase and strip any newline or spaces
                     if (s_command == "C"):
                         print("Create subfolder command was chosen.")
                         sub_filepath = input("Please enter the filepath where you would like to create the subfolder: ")
@@ -52,12 +53,14 @@ with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
                         dels_filepath = input("Please enter the filepath with the subfolder you would like to delete: ")
                         clientBackend.subfolderDelete(sock, sock_makefile, dels_filepath)
                     else:
-                        print("Unknown command. Returning to menu.")
+                        #notifies the user that the entered command was not in the submenu and that they will be returned to the first menu
+                        print("Unknown command. Returning to main menu.")
                 elif (command == "F"):
                     print("Delete file command was chosen.")
                     delf_filepath = input("Please enter the filepath of the file you would like to delete: ")
                     clientBackend.deletef(sock, sock_makefile, delf_filepath)
                 else:
+                    #notifies user that the command entered was not in the main menu
                     print("Unknown command. Returning to menu.")
                 
                     
