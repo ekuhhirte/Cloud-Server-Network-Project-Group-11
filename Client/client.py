@@ -4,20 +4,25 @@ import os # For checking if files exist (pathlib would also work)
 import clientBackend # Functions from other python script
 import socket # For TCP communication
 import getpass #For hiding password on command line (TC)
-
+import rsa 
+import base64
 
 HOST = "127.0.0.1" # Replace with GCP static IP address
 PORT = 8080
+
 #Ask for login information (TC)
 
+
 username = input("Username:")
-password = getpass.getpass("Password:") #encrypt this with public rsa key
-#needs encyrption and more to be properly secure
+password = base64.b64encode(rsa.encrypt((getpass.getpass("Password:")).encode(), publicKey)).decode('utf-8')
+#encrypts password using rsa key and translates the bytes into a standard ASCII string so that it can be sent using json
+#needs public key
 credentials = json.dumps({"Username": username, "Password": password}) #passable json string for the authentication module
 #assuming that's how the module works
 
 #if authetication function returns true:
-#authenticated = True - make this what the loop runs on
+#authenticated = True # make this what the loop runs on? or should authentication be done in the loop?
+
 
 # Main loop for input
 while True:
@@ -25,7 +30,7 @@ while True:
         sock.connect((HOST, PORT))
         with sock.makefile("rb") as sock_makefile: # Makes a read buffer 
             try:
-                command = input("Choose one of the following commands using one letter: Download(D) Upload(U) Exit(X)")
+                command = input("Choose one of the following commands using one letter: Download(D) Upload(U)")
 
                 command = command.strip().upper() # Set to lowercase nad strip any newline or spaces
                 if (command == "U"):
@@ -39,8 +44,8 @@ while True:
                     server_filepath = input("Please enter the filepath on the server to the requested file")
                     clientBackend.recieve_file_from_server(sock, sock_makefile, server_filepath)
                 # elif (command == "X"):
-                #     print("Exiting program")
-                #     authenticated = False # idea for exiting program - probably needs to close things up also?
+                #     print("Exiting program") 
+    
             except Exception as e:
                 print(f"Error Occurred: {e}")
     # If an error occurs, while loop will attempt reconnection, might be better as a try except
