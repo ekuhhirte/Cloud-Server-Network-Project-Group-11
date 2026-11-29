@@ -11,11 +11,25 @@ from cryptography.hazmat.primitives import serialization # To load the private k
 
 lock_manager = locks.LockManager() # Initalize the lock manager object as a global that all threads can access
 
+# network_layer.py reads and checks each request and sends the reply. adapter.py gives it the
+# file, folder and login methods, built on the lock manager above.
+import network_layer
+from adapter import Storage, make_login_check
+
+os.makedirs("storage", exist_ok=True)
+storage = Storage("storage", lock_manager, make_login_check("private_key.pem"))
+
 authenticated = False # Set so that an unauthenticated user cannot run other commands
  
 # Will hold the private key
 
 def handle_client(client_socket, client_address):
+    """Runs in one thread per client. network_layer does the reading and replying."""
+    network_layer.serve_client(client_socket, client_address, storage)
+
+
+def handle_client_old(client_socket, client_address):
+    # The first version of handle_client, no longer called. Kept so nothing is lost.
     """This function is the basis of each thread, and it continues serving the client. 
     It checks the header of the incoming message, and runs the corresponding commands.
     It sends back responses messages as needed where the corresponding commands won't."""
