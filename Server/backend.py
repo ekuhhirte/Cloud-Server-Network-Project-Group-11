@@ -8,6 +8,7 @@ import mariadb # For authentication and storing analytics
 import base64 # For decrypting authentication
 import rsa # For decrypting authentication
 from cryptography.hazmat.primitives import serialization # To load the private key from a file
+import analysis #for the function in analysis.py
 
 lock_manager = locks.LockManager() # Initalize the lock manager object as a global that all threads can access
 
@@ -25,7 +26,7 @@ authenticated = False # Set so that an unauthenticated user cannot run other com
 
 def handle_client(client_socket, client_address):
     """Runs in one thread per client. network_layer does the reading and replying."""
-    network_layer.serve_client(client_socket, client_address, storage)
+    network_layer.serve_client(client_socket, client_address, storage, update_csv())
 
 
 def handle_client_old(client_socket, client_address):
