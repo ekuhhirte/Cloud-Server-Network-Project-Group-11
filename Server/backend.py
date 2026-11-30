@@ -26,7 +26,7 @@ authenticated = False # Set so that an unauthenticated user cannot run other com
 
 def handle_client(client_socket, client_address):
     """Runs in one thread per client. network_layer does the reading and replying."""
-    network_layer.serve_client(client_socket, client_address, storage, update_csv())
+    network_layer.serve_client(client_socket, client_address, storage)
 
 
 def handle_client_old(client_socket, client_address):
