@@ -44,6 +44,10 @@ def send_file_to_server(server_socket, server_socket_makefile, origin_filepath, 
     with open(origin_filepath, 'rb') as file: #MUST BE OPENED IN BINARY
         server_socket.sendfile(file)
 
+    # Await first response from server
+    response = await_response_from_server(server_socket_makefile)
+    print(f"Response Packet from Server: {response}") # Debug Code
+
     # Await response from the server
     response = await_response_from_server(server_socket_makefile)
     print(f"Response Packet from Server: {response}") # Debug Code
