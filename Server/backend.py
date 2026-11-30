@@ -303,7 +303,7 @@ def authenticate(client_socket, username, password) -> bool:
 
 
 
-def initalize_listener(host="127.0.0.1", port=8080):
+def initalize_listener(host="0.0.0.0", port=8080):
     #create a TCP socket for the listener
     server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1) # makes sure that if we restart the server
