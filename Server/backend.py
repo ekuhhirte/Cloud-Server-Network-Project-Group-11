@@ -23,6 +23,14 @@ storage = Storage("storage", lock_manager, make_login_check("private_key.pem"))
 authenticated = False # Set so that an unauthenticated user cannot run other commands
  
 # Will hold the private key
+def update_csv(report=None):
+    if (report == None):
+        pass
+    else:
+        fieldnames = ['operation','file','size_bytes','seconds','mb_per_s','response_time_s','clients','user','client','time']
+        with open('Analysis/analysis_data.csv', mode='a', newline='', encoding='utf-8') as f:
+                append = csv.DictWriter(f, fieldnames=fieldnames)
+                append.writerow(report)
 
 def handle_client(client_socket, client_address):
     """Runs in one thread per client. network_layer does the reading and replying."""
