@@ -8,7 +8,7 @@ import mariadb # For authentication and storing analytics
 import base64 # For decrypting authentication
 import rsa # For decrypting authentication
 from cryptography.hazmat.primitives import serialization # To load the private key from a file
-import analysis #for the function in analysis.py
+import csv #for the function in analysis.py
 
 lock_manager = locks.LockManager() # Initalize the lock manager object as a global that all threads can access
 
