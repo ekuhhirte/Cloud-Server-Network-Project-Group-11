@@ -25,7 +25,7 @@ authenticated = False # Set so that an unauthenticated user cannot run other com
 # Will hold the private key
 def update_csv(report=None):
     if (report == None):
-        pass
+        print("I hate you")
     else:
         fieldnames = ['operation','file','size_bytes','seconds','mb_per_s','response_time_s','clients','user','client','time']
         with open('Analysis/analysis_data.csv', mode='a', newline='', encoding='utf-8') as f:
