@@ -21,6 +21,8 @@ TvluYKe2dCsQ/y3hGi8OzTdErURTvZz5QDSIgZfzbTbeVlZAADh8/QijIQLgn7TK
 xAaBMHdb+JMHGg6cueWDn2kCAwEAAQ==
 -----END PUBLIC KEY-----"""
 
+public_key = rsa.PublicKey.load_pkcs1_openssl_pem(public_key)
+
 def send_file_to_server(server_socket, server_socket_makefile, origin_filepath, destination_filepath) -> bool:
     # Bool conditional on success vs failure
     origin_filepath = os.path.abspath(origin_filepath) # Normalize the file_path to the absolute one
@@ -234,8 +236,9 @@ def authenticate(server_socket, server_socket_makefile, username, password) -> b
     # Encrypt the password
 
     # Form the header and send it
-    sendingHeader = json.dumps({"type": "Authentication Request", "username": username, "password": password})
+    sendingHeader = json.dumps({"type": "Authentication Request", "username": username, "password": password})+"\n"
     server_socket.sendall(sendingHeader.encode("utf-8")) 
+    print(f"Authentication Message Sent: {sendingHeader}")
 
     response = await_response_from_server(server_socket_makefile)
     print(f"Response Packet from Server: {response}")
