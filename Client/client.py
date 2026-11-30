@@ -13,6 +13,7 @@ PORT = 8080
 #user inputs for host and port (TC)
 HOST = input("Please enter an IP address:") 
 PORT = input("Please enter a port number:")
+PORT = int(PORT)
 
 
 with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
